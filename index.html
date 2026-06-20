@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday, Baby! ✨</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght=700&family=Playfair+Display:ital,wght=0,600;1,400&family=Poppins:wght=300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --rose-pink: #ffb3c6;
+            --deep-pink: #ff4d6d;
+            --soft-cream: #fff5f5;
+            --text-color: #4a1525;
+            --gold: #ffb703;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--soft-cream);
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            max-width: 580px;
+            text-align: center;
+            animation: fadeIn 0.5s ease-in-out forwards;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3rem;
+            color: var(--deep-pink);
+            margin-bottom: 15px;
+        }
+
+        p.intro {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .btn {
+            background-color: var(--deep-pink);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 77, 109, 0.4);
+            transition: all 0.3s ease;
+            margin: 15px;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 77, 109, 0.6);
+        }
+
+        /* Box Grid */
+        .box-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .gift-box {
+            background: white;
+            padding: 30px 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            border: 2px dashed var(--rose-pink);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 2.5rem;
+        }
+
+        .gift-box:hover {
+            transform: scale(1.05);
+            background: #fff0f3;
+        }
+
+        .gift-box.opened {
+            border-style: solid;
+            border-color: var(--deep-pink);
+            background: #ffe5ec;
+        }
+
+        /* Pop-up Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(74, 21, 37, 0.4);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 25px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+            animation: scaleUp 0.3s ease-out forwards;
+        }
+
+        .modal-content h3 {
+            color: var(--deep-pink);
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .modal-content p {
+            font-size: 1.05rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        /* Trivia / Quiz */
+        .quiz-card {
+            background: white;
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        .quiz-options .btn-opt {
+            display: block;
+            width: 100%;
+            background: #f8f9fa;
+            color: var(--text-color);
+            border: 2px solid #e9ecef;
+            padding: 14px;
+            margin: 10px 0;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .quiz-options .btn-opt:hover {
+            background: #fff0f3;
+            border-color: var(--rose-pink);
+        }
+
+        /* Cake */
+        .cake-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 30px auto;
+            cursor: pointer;
+        }
+
+        .cake {
+            width: 160px;
+            height: 90px;
+            background: #f7aef8;
+            border-radius: 15px 15px 5px 5px;
+            position: absolute;
+            bottom: 10px;
+            left: 20px;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.05);
+        }
+        .cake::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 25px;
+            background: #b388ff;
+            border-radius: 15px 15px 0 0;
+            top: 0;
+        }
+
+        .candle {
+            width: 12px;
+            height: 50px;
+            background: linear-gradient(to right, #ffeb3b, #ffc107);
+            position: absolute;
+            top: 50px;
+            left: 94px;
+            border-radius: 3px;
+        }
+
+        .flame {
+            width: 16px;
+            height: 24px;
+            background: #ff5722;
+            border-radius: 50% 50% 20% 20%;
+            position: absolute;
+            top: -22px;
+            left: -2px;
+            box-shadow: 0 0 15px #ff9800, 0 0 5px #ffeb3b;
+            animation: flicker 0.5s infinite alternate;
+        }
+
+        .flame.extinguished {
+            display: none;
+        }
+
+        /* Grand Letter Screen */
+        .letter-box {
+            background: white;
+            padding: 45px 35px;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            text-align: left;
+            margin-top: 20px;
+        }
+
+        .poem-section {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            line-height: 2.3rem;
+            font-style: italic;
+            text-align: center;
+            color: #6a1b29;
+            margin-bottom: 35px;
+            white-space: pre-line;
+        }
+
+        .essay-section p {
+            font-size: 1.05rem;
+            line-height: 1.8rem;
+            text-align: justify;
+            margin-bottom: 25px;
+            text-indent: 20px;
+        }
+
+        .signature {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.5rem;
+            text-align: right;
+            color: var(--deep-pink);
+            margin-top: 40px;
+        }
+
+        @keyframes flicker {
+            0% { transform: scale(1) rotate(-2deg); }
+            100% { transform: scale(1.1) rotate(2deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes scaleUp {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Pop-up Notification Container -->
+    <div class="modal-overlay" id="customModal">
+        <div class="modal-content">
+            <h3 id="modalTitle">Munting Surpresa ✨</h3>
+            <p id="modalBody">Message content here...</p>
+            <button class="btn" style="margin: 0; padding: 10px 25px;" onclick="closeModal()">Salamat, Baba! ❤️</button>
+        </div>
+    </div>
+
+    <!-- STEP 1: Unboxing -->
+    <div id="screen1" class="screen active">
+        <h1>Maligayang Kaarawan, GF Kong Maganda!✨</h1>
+        <p class="intro">Kahit magkalayo tayo, hinding-hindi ako papayag na hindi kita maireregaluhan sa birthday mo! Buksan mo itong apat na regalo para sa'yo.</p>
+        
+        <div class="box-grid">
+            <div class="gift-box" id="box1" onclick="openBox(1, 'Munting Bulaklak 🌸', 'Ang ganda-ganda mo palagi, kahit bagong gising o kahit nakasimangot ka habang may tinuturo sa akin.')">🎁</div>
+            <div class="gift-box" id="box2" onclick="openBox(2, 'Paalala sa Bituin 🌟', 'Walang distansya o kilometro ang makakabawas sa pagmamahal ko sa\'yo araw-araw.')">🎁</div>
+            <div class="gift-box" id="box3" onclick="openBox(3, 'Katotohanan ✨', 'Ikaw ang pinakapaborito kong ka-debate, ka-asaran, at ang tanging taong laging nananalo sa puso ko.')">🎁</div>
+            <div class="gift-box" id="box4" onclick="openBox(4, 'Pangako 💖', 'Magkalayo man tayo ngayon, darating ang araw na magkatabi na tayong manonood ng paborito nating movies habambuhay.')">🎁</div>
+        </div>
+        
+        <button id="nextBtn1" class="btn" style="display: none;" onclick="nextScreen(2)">Next Level: Ang Ating Larong Paborito! →</button>
+    </div>
+
+    <!-- STEP 2: The Multi-Stage Love Quiz -->
+    <div id="screen2" class="screen">
+        <h1 id="quizTitle">Game #1: Gaano mo ako kakilala? 🤔</h1>
+        <p class="intro" id="quizIntro">Sagutan ang mga tanong tungkol sa ating dalawa.</p>
+        
+        <div class="quiz-card">
+            <h3 id="quizQuestion" style="margin-bottom: 20px;">Loading question...</h3>
+            <div class="quiz-options" id="quizOptions">
+                <!-- Dynamic choices -->
+            </div>
+        </div>
+        <p id="quizFeedback" style="font-weight: 600; min-height: 30px; padding: 0 10px;"></p>
+        <button id="quizNextBtn" class="btn" style="display: none;" onclick="advanceQuiz()">Susunod na Tanong →</button>
+    </div>
+
+    <!-- STEP 3: Blow the Candle -->
+    <div id="screen3" class="screen">
+        <h1>Pikit ka muna, tapos Make a Wish... 🎂</h1>
+        <p class="intro" id="micStatus">I-allow ang microphone access para maging tunay ang magic. Tapos, <strong>HIPAN MO NANG MALAKAS ANG BABA NG PHONE MO</strong> para matapos ang laro! <br><small style="opacity:0.7;">(Kung ayaw talaga ng mic sa browser mo, i-click mo na lang ang kandila ko haha! Pagkahip mo, tsaka tutugtog ang birthday music!)</small></p>
+        
+        <div class="cake-container" onclick="manualBlow()">
+            <div class="cake"></div>
+            <div class="candle">
+                <div class="flame" id="flame"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STEP 4: The Ultimate Long Emotional Message -->
+    <div id="screen4" class="screen">
+        <h1>Para sa Pinakamamahal Kong Prinsesa 👑❤️</h1>
+        
+        <div class="letter-box">
+            <!-- Tula -->
+            <div class="poem-section">
+                Sa bawat araw na ikaw ang kasama,
+                Ang puso kong ito ay walang ibang kaba.
+                Kundi ang labis na ligaya at pasasalamat,
+                Na sa mundong ito, pag-ibig mo ang tapat.
+
+                Kahit milya-milya ang sa ati'y namamagitan,
+                Ikaw ang tawa sa likod ng bawat kalungkutan.
+                Maligayang kaarawan sa reyna ng buhay ko,
+                Sana'y magustuhan mo itong digital na handog ko.
+            </div>
+
+            <hr style="border: 0; border-top: 1px dashed var(--rose-pink); margin-bottom: 25px;">
+
+            <!-- Long Essay Content without headings -->
+            <div class="essay-section">
+                <p>
+                    Happy, happy birthday sa taong pinaka-malambing na parang kambing hehe jk lang, pinakamatalinghagang makipag-debate pero soft hearted AHHAHAHA, pero pinakamamahal ko sa buong mundo! Una sa lahat, gusto ko lang magpasalamat kasi kahit gaano kalala ang mga topak ko, hindi mo pa rin ako pinapalitan (at aminin natin, mas malala yung mga topak at pagiging matampuhin mo kapag gutom ka o kapag bigla ka na lang nananahimik habang magka-videocall tayo, naku talaga!). Salamat sa pag-tolerate sa akin kahit minsan ang hilig kong mang-asar hanggang sa magsalubong na yang maganda mong kilay at mag-cross arms ka sa harap ng camera. 
+                </p>
+                <p>
+                    Isang taon ka na namang tumanda, aking sinta! Ibig sabihin nun, isang taon mo na naman akong makakasama na mangungulit, mang-aagaw ng atensyon mo, at magpapadala ng mga random na memes at TikToks sa madaling araw habang LDR tayo. Huwag kang mag-alala, kahit magka-wrinkles ka na katititig sa akin nang masama kapag natatalo kita sa asaran, para sa akin ikaw pa rin ang pinaka-cute, pinakamaganda, at pinaka-baby na girlfriend sa buong universe. Libre magsungit ngayon kasi birthday mo, pero bukas bawal na ha? Ako naman ang mananalo sa debate natin! Haha!
+                </p>
+                <p>
+                    Alam mo ba kung bakit hinding-hindi ako mapapagod na tumitig sa screen tuwing kausap ka? Kasi bukod sa napakaganda mong mukha (lalo na kapag ngumingiti ka nang totoo at nawawala na naman nang tuluyan yung mga mata mo), napakaganda rin ng utak at ng buong puso mo. Humahanga ako sa kung paano mo harapin ang bawat araw—ang talino mo kapag nagpapalitan tayo ng kuro-kuro, kung paano mo ipaglaban ang mga opinyon mo tuwing nagdedebate tayo, at kung paano ka magmalasakit nang palihim sa mga taong mahal mo. Sobrang sexy ng utak mo, pramis!
+                </p>
+                <p>
+                    Napakaswerte ko kasi napaka-maalalahanin mo na partner. Kahit malayo tayo sa isa't isa, ramdam na ramdam ko pa rin ang alaga mo. Yung mahilig tayong mag-surpresa at magpadala ng mga regalo sa isa't isa nang walang okasyon, yung mga simpleng pag-tanong mo kung nakakain na ba ako sa tamang oras, at yung mga gabi na nagpapalitan tayo ng malalalim na deep talks tungkol sa buhay at hinaharap natin—lahat yun iniingatan ko bilang pinakamahalagang kayamanan ko. Pinapatunayan mo sa akin araw-araw na dalawang babaeng nagmamahalan ay kayang lagpasan ang kahit anong bagyo ng buhay. Sobrang nakakaproud ka palagi, aking reyna.
+                </p>
+                <p>
+                    Sa totoo lang, habang isinusulat ko 'to at binubuo ang munting page na 'to para sa'yo, napatigil ako at nagpasalamat talaga ako sa Diyos at sa tadhana. Sa dinami-rami ng tao sa mundo, sa dami ng pwedeng magkatagpo, napakapalad ko na ikaw ang ibinigay sa akin. Ikaw ang naging nag-iisang ligtas na lugar ko sa tuwing magulo at maingay ang mundo. Kahit may distansya sa pagitan natin, kapag narinig ko na ang boses mo o kapag magkasabay tayong nanonood ng movie habang magka-call, parang nawawala lahat ng pagod ko. Sapat na sa amen na ikaw ang kasama ko sa dulo ng bawat araw.
+                </p>
+                <p>
+                    Salamat sa hindi pagbitaw sa tuwing nagiging mahirap ang distansya natin. Salamat sa pagpili sa akin araw-araw, kahit na alam kong malayo ako sa pagiging perpekto at marami pa akong pagkukulang bilang partner mo. Hiling ko sa kaarawan mo na sana ibigay sa'yo ng mundo ang lahat ng kapayapaan, kaligayahan, at tagumpay na nararapat para sa isang katulad mo. Sana huwag kang mapagod maging ikaw, dahil para sa akin, sapat na sapat ka na at hinding-hindi kita ipagpapalit sa kahit na sino.
+                </p>
+                <p>
+                    Asahan mo na sa bawat tagumpay na darating sa buhay mo, ako ang unang-unang tatayo para pumalakpak at sumigaw sa likod mo. At sa bawat hirap o hamon naman na ibabato ng buhay, asahan mo rin na may isang AKO na mahigpit na hahawak sa kamay mo kahit sa screen man lang muna sa ngayon, at magsasabing, "Kayang-kaya natin 'yan, andito ako, hindi kita iiwan." Mahal na mahal kita, higit pa sa kayang i-explain ng mga codes at website na 'to. Maligayang Kaarawan, aking sinta, aking katunggali sa debate, at ang aking habambuhay.
+                </p>
+            </div>
+
+            <div class="signature">
+                Ang nag-iisa mong mahal, <br>
+                Baba
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let openedBoxes = 0;
+        let audioStarted = false;
+        let audioCtx;
+
+        // Sound Synthesis Functions
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playClickSound() {
+            initAudio();
+            let osc = audioCtx.createOscillator();
+            let gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.1);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.1);
+        }
+
+        function playCorrectSound() {
+            initAudio();
+            let now = audioCtx.currentTime;
+            let notes = [523.25, 659.25, 783.99, 1046.50]; // Arpeggio C chord
+            notes.forEach((freq, idx) => {
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, now + (idx * 0.08));
+                gain.gain.setValueAtTime(0.08, now + (idx * 0.08));
+                gain.gain.linearRampToValueAtTime(0.001, now + (idx * 0.08) + 0.2);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now + (idx * 0.08));
+                osc.stop(now + (idx * 0.08) + 0.2);
+            });
+        }
+
+        function playWrongSound() {
+            initAudio();
+            let osc = audioCtx.createOscillator();
+            let gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+            osc.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.25);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.25);
+        }
+
+        // Chiptune Happy Birthday melody
+        const birthdayMelody = [
+            261.63, 261.63, 293.66, 261.63, 349.23, 329.63, 
+            261.63, 261.63, 293.66, 261.63, 392.00, 349.23, 
+            261.63, 261.63, 523.25, 440.00, 349.23, 329.63, 293.66, 
+            466.16, 466.16, 440.00, 349.23, 392.00, 349.23  
+        ];
+        const melodyNoteDurations = [
+            400, 400, 800, 800, 800, 1600,
+            400, 400, 800, 800, 800, 1600,
+            400, 400, 800, 800, 800, 800, 800,
+            400, 400, 800, 800, 800, 1600
+        ];
+
+        function playBirthdayMelody() {
+            if(audioStarted) return;
+            audioStarted = true;
+            initAudio();
+            let noteIndex = 0;
+            function playNextNote() {
+                if (!audioStarted) return;
+                let osc = audioCtx.createOscillator();
+                let gainNode = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = birthdayMelody[noteIndex % birthdayMelody.length];
+                gainNode.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (melodyNoteDurations[noteIndex % melodyNoteDurations.length]/1000) - 0.05);
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + (melodyNoteDurations[noteIndex % melodyNoteDurations.length]/1000));
+                setTimeout(() => {
+                    noteIndex++;
+                    playNextNote();
+                }, melodyNoteDurations[noteIndex % melodyNoteDurations.length]);
+            }
+            playNextNote();
+        }
+
+        // Pop-up Modal Controller
+        function showModal(title, body) {
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalBody').innerText = body;
+            document.getElementById('customModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            playClickSound();
+            document.getElementById('customModal').style.display = 'none';
+            if (openedBoxes === 4) {
+                document.getElementById('nextBtn1').style.display = 'inline-block';
+            }
+        }
+
+        function openBox(id, title, compliment) {
+            const box = document.getElementById('box' + id);
+            if (!box.classList.contains('opened')) {
+                playClickSound();
+                box.classList.add('opened');
+                box.innerHTML = '❤️';
+                openedBoxes++;
+                confetti({ particleCount: 20, spread: 30, origin: { y: 0.6 } });
+                showModal(title, compliment);
+            } else {
+                playClickSound();
+                showModal(title, compliment);
+            }
+        }
+
+        // Custom Love Quiz for the Girls
+        let currentQuestionIndex = 0;
+        const quizData = [
+            {
+                q: "Tuwing nagdedebate tayo o nag-aasaran, sino ang laging nagpapatalo sa huli?",
+                options: ["Ako syempre (giving princess treatment) 👑", "Ikaw (pero labag sa loob mo haha)", "Walang nagpapatalo, umaabot tayo sa deep talks! 🥰"],
+                correct: 2,
+                wrongFeedback: "Weh? Sigurado ka ba dyan? Pili ulit!"
+            },
+            {
+                q: "Ano ang pinakamagandang bentahe ng movie date night natin kahit LDR tayo?",
+                options: ["Napanonood natin yung paborito nating genre 🎬", "Kahit magkalayo, sabay tayong kinikilig at nag-aasaran sa tawag", "Nakatitig lang ako sa mukha mo habang nanonood ka"],
+                correct: 1,
+                wrongFeedback: "Kulang! Yung sabay nating ginagawa ang pinaka-espesyal! Subukan mo ulit!"
+            },
+            {
+                q: "Anong klaseng regalo ang pinakapaborito nating ibigay sa isa't isa?",
+                options: ["Mga mamahaling bagay", "Yung mga bagay na may effort at galing sa puso natin ❤️", "Pagkain lang sapat na"],
+                correct: 1,
+                wrongFeedback: "Mali! Kilala ko kayo, mas gusto niyo yung may kwento at galing sa puso! Try ulit!"
+            }
+        ];
+
+        function loadQuiz() {
+            const data = quizData[currentQuestionIndex];
+            document.getElementById('quizTitle').innerText = `Game #${currentQuestionIndex + 1}: Our Love Trivia ✨`;
+            document.getElementById('quizQuestion').innerText = data.q;
+            document.getElementById('quizFeedback').innerText = "";
+            document.getElementById('quizNextBtn').style.display = 'none';
+
+            const optionsDiv = document.getElementById('quizOptions');
+            optionsDiv.innerHTML = "";
+            data.options.forEach((opt, idx) => {
+                optionsDiv.innerHTML += `<button class="btn-opt" onclick="checkQuiz(${idx})">${opt}</button>`;
+            });
+        }
+
+        function checkQuiz(selectedIndex) {
+            const data = quizData[currentQuestionIndex];
+            const feedback = document.getElementById('quizFeedback');
+            if (selectedIndex === data.correct) {
+                playCorrectSound();
+                feedback.innerHTML = "Tumpak! 🥳 Ang galing naman ng baby ko!";
+                feedback.style.color = "#2e7d32";
+                confetti({ particleCount: 30, spread: 40 });
+                document.getElementById('quizNextBtn').style.display = 'inline-block';
+            } else {
+                playWrongSound();
+                feedback.innerHTML = data.wrongFeedback;
+                feedback.style.color = "#d32f2f";
+            }
+        }
+
+        function advanceQuiz() {
+            playClickSound();
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuiz();
+            } else {
+                nextScreen(3);
+            }
+        }
+
+        function nextScreen(screenNum) {
+            playClickSound();
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('screen' + screenNum).classList.add('active');
+            if (screenNum === 2) {
+                loadQuiz();
+            } else if (screenNum === 3) {
+                setupMicBlow();
+            }
+        }
+
+        // Candle Blowing logic
+        let micStream;
+        function setupMicBlow() {
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                navigator.mediaDevices.getUserMedia({ audio: true })
+                .then(function(stream) {
+                    micStream = stream;
+                    initAudio();
+                    const analyser = audioCtx.createAnalyser();
+                    const microphone = audioCtx.createMediaStreamSource(stream);
+                    const javascriptNode = audioCtx.createScriptProcessor(2048, 1, 1);
+
+                    analyser.smoothingTimeConstant = 0.8;
+                    analyser.fftSize = 1024;
+                    microphone.connect(analyser);
+                    analyser.connect(javascriptNode);
+                    javascriptNode.connect(audioCtx.destination);
+
+                    javascriptNode.onaudioprocess = function() {
+                        const array = new Uint8Array(analyser.frequencyBinCount);
+                        analyser.getByteFrequencyData(array);
+                        let values = 0;
+                        for (let i = 0; i < array.length; i++) { values += array[i]; }
+                        const average = values / array.length;
+                        
+                        if (average > 50) { 
+                            extinguishCandle();
+                            if (micStream) { micStream.getTracks().forEach(track => track.stop()); }
+                        }
+                    };
+                }).catch(err => { console.log("Mic manual fallback active."); });
+            }
+        }
+
+        function manualBlow() {
+            extinguishCandle();
+            if (micStream) { micStream.getTracks().forEach(track => track.stop()); }
+        }
+
+        function extinguishCandle() {
+            const flame = document.getElementById('flame');
+            if (!flame.classList.contains('extinguished')) {
+                flame.classList.add('extinguished');
+                
+                // Play music EXACTLY when candle is blown!
+                playBirthdayMelody();
+
+                var duration = 4 * 1000;
+                var end = Date.now() + duration;
+                (function frame() {
+                    confetti({ particleCount: 6, angle: 60, spread: 65, origin: { x: 0 } });
+                    confetti({ particleCount: 6, angle: 120, spread: 65, origin: { x: 1 } });
+                    if (Date.now() < end) { requestAnimationFrame(frame); }
+                    else { nextScreen(4); }
+                }());
+            }
+        }
+    </script>
+</body>
+</html>
